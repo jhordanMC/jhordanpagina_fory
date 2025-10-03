@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños Yaleska 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ff99cc 0%, #ffb3d9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        .logout-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid #ff66b3;
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #800080;
+            font-weight: bold;
+        }
+        select:focus {
+            outline: none;
+            border-color: #ff3399;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            z-index: 10;
+            position: relative;
+        }
+        h1 {
+            color: #ff3399;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .age {
+            color: #ff66b3;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .poem {
+            font-size: 1.4em;
+            line-height: 1.8;
+            color: #666;
+            margin: 30px 0;
+            min-height: 300px;
+            text-align: left;
+            padding: 0 20px;
+        }
+        .poem-line {
+            margin-bottom: 15px;
+        }
+        .blessing {
+            font-size: 1.3em;
+            color: #800080;
+            font-weight: bold;
+            margin-top: 30px;
+            font-style: italic;
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #ff66b3;
+            position: absolute;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        .heart {
+            color: #ff3399;
+            font-size: 1.5em;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .photos-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+        .photos-container.show {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        .robot-container {
+            text-align: center;
+            position: relative;
+        }
+        .robot {
+            width: 600px;
+            height: 600px;
+            margin: 0 auto;
+        }
+        .exit-button {
+            margin-top: 40px;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            background: linear-gradient(135deg, #ff66b3, #ff99cc);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 51, 153, 0.4);
+            transition: all 0.3s ease;
+        }
+        .exit-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 51, 153, 0.6);
+        }
+        .exit-button:active {
+            transform: scale(0.95);
+        }
+        .photo-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .photo-card:hover {
+            transform: scale(1.05);
+        }
+        .photo-placeholder {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+        .photo-label {
+            font-size: 1.1em;
+            color: #ff3399;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-container">
+        <select onchange="if(this.value === 'logout') { logout(); }">
+            <option value="">Opciones</option>
+            <option value="logout">Cerrar Sesión</option>
+        </select>
+    </div>
+
+    <div class="container">
+        <h1>¡Feliz Cumpleaños!</h1>
+        <div class="age">🎂 23 Años 🎂</div>
+        <div class="poem" id="poem"></div>
+        <div class="blessing" id="blessing"></div>
+        
+        <div class="photos-container" id="photosContainer">
+            <div class="robot-container">
+                <div class="robot" id="robot-3d"></div>
+                <button class="exit-button" onclick="closePage()">✨ Salir ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="background-music" src="CancionBolaña.mp3" loop></audio>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Deshabilitar el botón de retroceso
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
+
+        function logout() {
+            window.location.replace('index.html');
+        }
+
+        function closePage() {
+            window.close();
+            // Si window.close() no funciona (por restricciones del navegador)
+            // redirigir a la página de inicio
+            setTimeout(() => {
+                window.location.replace('index.html');
+            }, 100);
+        }
+
+        // Poema para Yaleska
+        const poemLines = [
+            "Hoy es un día muy especial,",
+            "Yaleska Llatas cumple un año más,",
+            "Veintitrés primaveras llenas de luz,",
+            "que iluminan todo a su alrededor.",
+            "",
+            "Que la alegría inunde tu corazón,",
+            "que tus sueños se hagan realidad,",
+            "que cada día sea una bendición,",
+            "y la felicidad nunca se vaya de ti.",
+            "",
+        ];
+
+        const blessing = "✨ Que Dios te bendiga siempre, hoy y todos los días de tu vida. ¡Feliz día! ✨";
+
+        let currentLine = 0;
+        let currentChar = 0;
+        const poemElement = document.getElementById('poem');
+        const blessingElement = document.getElementById('blessing');
+
+        // Configurar Text-to-Speech
+        const synth = window.speechSynthesis;
+        let utterance = null;
+
+        function speakLine(text) {
+            if (text.trim() === '') return; // No hablar líneas vacías
+            
+            utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES'; // Español
+            utterance.rate = 0.9; // Velocidad de lectura
+            utterance.pitch = 1.1; // Tono de voz
+            utterance.volume = 1; // Volumen
+            
+            synth.speak(utterance);
+        }
+
+        // Crear sonido de máquina de escribir
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTypewriterSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800 + Math.random() * 200;
+            oscillator.type = 'square';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.05);
+        }
+
+        function typePoem() {
+            if (currentLine < poemLines.length) {
+                if (currentChar === 0 && poemLines[currentLine].trim() !== '') {
+                    // Hablar la línea cuando empiece a escribirse
+                    speakLine(poemLines[currentLine]);
+                }
+                
+                if (currentChar < poemLines[currentLine].length) {
+                    const lineDiv = document.getElementById(`line-${currentLine}`) || createLineDiv(currentLine);
+                    lineDiv.textContent += poemLines[currentLine][currentChar];
+                    
+                    // Reproducir sonido solo si no es un espacio
+                    if (poemLines[currentLine][currentChar] !== ' ') {
+                        playTypewriterSound();
+                    }
+                    
+                    currentChar++;
+                    setTimeout(typePoem, 80);
+                } else {
+                    currentLine++;
+                    currentChar = 0;
+                    setTimeout(typePoem, 400);
+                }
+            } else {
+                // Escribir la bendición
+                setTimeout(() => {
+                    typeBlessing();
+                }, 1000);
+            }
+        }
+
+        function createLineDiv(lineNum) {
+            const lineDiv = document.createElement('div');
+            lineDiv.id = `line-${lineNum}`;
+            lineDiv.className = 'poem-line';
+            poemElement.appendChild(lineDiv);
+            return lineDiv;
+        }
+
+        let blessingChar = 0;
+        function typeBlessing() {
+            if (blessingChar === 0) {
+                // Hablar la bendición cuando empiece
+                speakLine(blessing);
+            }
+            
+            if (blessingChar < blessing.length) {
+                blessingElement.textContent += blessing[blessingChar];
+                
+                // Reproducir sonido solo si no es un espacio
+                if (blessing[blessingChar] !== ' ') {
+                    playTypewriterSound();
+                }
+                
+                blessingChar++;
+                setTimeout(typeBlessing, 60);
+            } else {
+                // Mostrar las fotos después de terminar la bendición
+                setTimeout(() => {
+                    document.getElementById('photosContainer').classList.add('show');
+                    // Inicializar el robot 3D cuando se muestre
+                    if (!isRobotInitialized) {
+                        initRobot3D();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Crear confeti
+        function createConfetti() {
+            const colors = ['#ff66b3', '#ff99cc', '#ffb3d9', '#ff3399', '#ffccee', '#ffd700', '#ff1493'];
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            confetti.style.opacity = Math.random();
+            
+            if (Math.random() > 0.5) {
+                confetti.style.borderRadius = '50%';
+            }
+            
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                confetti.remove();
+            }, 5000);
+        }
+
+        // Generar confeti continuamente
+        setInterval(createConfetti, 200);
+
+        // Iniciar la animación del poema
+        setTimeout(() => {
+            typePoem();
+        }, 500);
+
+        // Reproducir música de fondo
+        const backgroundMusic = document.getElementById('background-music');
+        
+        // Intentar reproducir la música automáticamente
+        backgroundMusic.play().catch(error => {
+            console.log("La reproducción automática fue bloqueada. Se reproducirá con la primera interacción del usuario.");
+            // Si falla, reproducir con el primer click en la página
+            document.body.addEventListener('click', function playOnClick() {
+                backgroundMusic.play();
+                document.body.removeEventListener('click', playOnClick);
+            }, { once: true });
+        });
+
+        // Código del Robot 3D
+        let scene, camera, renderer, robot;
+        let leftPupil, rightPupil, leftShine, rightShine;
+        let leftEye, rightEye;
+        let isRobotInitialized = false;
+        let danceTime = 0;
+
+        function initRobot3D() {
+            const container = document.getElementById('robot-3d');
+            
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(50, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            camera.position.set(0, 0, 15);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(5, 10, 10);
+            scene.add(directionalLight);
+
+            createRobot3D();
+            animateRobot3D();
+            isRobotInitialized = true;
+        }
+
+        function createRobot3D() {
+            robot = new THREE.Group();
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+            gradient.addColorStop(0, '#ff66b3');
+            gradient.addColorStop(1, '#ff3399');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 256, 256);
+            const gradientTexture = new THREE.CanvasTexture(canvas);
+
+            const headGeometry = new THREE.SphereGeometry(3, 32, 32);
+            const headMaterial = new THREE.MeshPhongMaterial({
+                map: gradientTexture,
+                shininess: 30
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.scale.set(1, 0.75, 0.6);
+            robot.add(head);
+
+            const goggleGeometry = new THREE.SphereGeometry(1, 32, 32);
+            const goggleMaterial = new THREE.MeshPhongMaterial({
+                color: 0xffb3d9,
+                shininess: 60,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            const leftGoggle = new THREE.Mesh(goggleGeometry, goggleMaterial);
+            leftGoggle.position.set(-1.3, 1.2, 1.5);
+            leftGoggle.scale.set(1.3, 0.9, 0.4);
+            robot.add(leftGoggle);
+
+            const rightGoggle = new THREE.Mesh(goggleGeometry, goggleMaterial);
+            rightGoggle.position.set(1.3, 1.2, 1.5);
+            rightGoggle.scale.set(1.3, 0.9, 0.4);
+            robot.add(rightGoggle);
+
+            const goggleRimGeometry = new THREE.TorusGeometry(1.15, 0.08, 16, 32);
+            const rimMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff66b3,
+                shininess: 80
+            });
+
+            const leftRim = new THREE.Mesh(goggleRimGeometry, rimMaterial);
+            leftRim.position.set(-1.3, 1.2, 1.7);
+            leftRim.scale.set(1.13, 0.78, 1);
+            robot.add(leftRim);
+
+            const rightRim = new THREE.Mesh(goggleRimGeometry, rimMaterial);
+            rightRim.position.set(1.3, 1.2, 1.7);
+            rightRim.scale.set(1.13, 0.78, 1);
+            robot.add(rightRim);
+
+            const faceGeometry = new THREE.SphereGeometry(2.5, 32, 32);
+            const faceMaterial = new THREE.MeshPhongMaterial({
+                color: 0xFFFFFF,
+                shininess: 40
+            });
+            const face = new THREE.Mesh(faceGeometry, faceMaterial);
+            face.position.set(0, -0.8, 1.2);
+            face.scale.set(0.95, 0.36, 0.45);
+            robot.add(face);
+
+            const eyeGeometry = new THREE.SphereGeometry(0.5, 32, 32);
+            const eyeMaterial = new THREE.MeshPhongMaterial({
+                color: 0x000000,
+                shininess: 100
+            });
+
+            leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.8, -0.5, 2.1);
+            robot.add(leftEye);
+
+            rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.8, -0.5, 2.1);
+            robot.add(rightEye);
+
+            const pupilGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const pupilMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff66b3,
+                emissive: 0xff66b3,
+                emissiveIntensity: 0.4,
+                shininess: 100
+            });
+
+            leftPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            leftPupil.position.set(-0.8, -0.5, 2.5);
+            robot.add(leftPupil);
+
+            rightPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            rightPupil.position.set(0.8, -0.5, 2.5);
+            robot.add(rightPupil);
+
+            const shineGeometry = new THREE.SphereGeometry(0.08, 8, 8);
+            const shineMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffccee
+            });
+
+            leftShine = new THREE.Mesh(shineGeometry, shineMaterial);
+            leftShine.position.set(-0.7, -0.4, 2.65);
+            robot.add(leftShine);
+
+            rightShine = new THREE.Mesh(shineGeometry, shineMaterial);
+            rightShine.position.set(0.9, -0.4, 2.65);
+            robot.add(rightShine);
+
+            const shoulderGeometry = new THREE.SphereGeometry(0.5, 32, 32);
+            const shoulderMaterial = new THREE.MeshPhongMaterial({
+                map: gradientTexture,
+                shininess: 60
+            });
+
+            const leftShoulder = new THREE.Mesh(shoulderGeometry, shoulderMaterial);
+            leftShoulder.position.set(-3.2, 0.5, 0);
+            robot.add(leftShoulder);
+
+            const rightShoulder = new THREE.Mesh(shoulderGeometry, shoulderMaterial);
+            rightShoulder.position.set(3.2, 0.5, 0);
+            robot.add(rightShoulder);
+
+            const armGeometry = new THREE.BoxGeometry(0.8, 1.8, 0.8);
+            const armMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff99cc,
+                shininess: 50
+            });
+
+            const leftArm = new THREE.Mesh(armGeometry, armMaterial);
+            leftArm.position.set(-3.8, 0, 0);
+            robot.add(leftArm);
+
+            const rightArm = new THREE.Mesh(armGeometry, armMaterial);
+            rightArm.position.set(3.8, 0, 0);
+            robot.add(rightArm);
+
+            const antennaGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+            const antennaMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff66b3,
+                emissive: 0xff66b3,
+                emissiveIntensity: 0.5
+            });
+
+            const leftAntenna = new THREE.Mesh(antennaGeometry, antennaMaterial);
+            leftAntenna.position.set(-3.8, 1.2, 0);
+            robot.add(leftAntenna);
+
+            const rightAntenna = new THREE.Mesh(antennaGeometry, antennaMaterial);
+            rightAntenna.position.set(3.8, 1.2, 0);
+            robot.add(rightAntenna);
+
+            scene.add(robot);
+        }
+
+        let blinkTime = 0;
+        let nextBlink = 3000;
+        let isBlinking = false;
+
+        function animateRobot3D() {
+            requestAnimationFrame(animateRobot3D);
+
+            danceTime += 0.05;
+
+            // Animación de baile
+            robot.position.y = Math.sin(danceTime * 2) * 0.8;
+            robot.rotation.z = Math.sin(danceTime) * 0.15;
+            robot.rotation.y += 0.01;
+
+            // Pupilas bailando
+            const pupilMoveX = Math.sin(danceTime * 2) * 0.2;
+            const pupilMoveY = Math.cos(danceTime * 2) * 0.2;
+
+            leftPupil.position.x = -0.8 + pupilMoveX;
+            leftPupil.position.y = -0.5 + pupilMoveY;
+            rightPupil.position.x = 0.8 + pupilMoveX;
+            rightPupil.position.y = -0.5 + pupilMoveY;
+
+            leftShine.position.x = -0.7 + pupilMoveX;
+            leftShine.position.y = -0.4 + pupilMoveY;
+            rightShine.position.x = 0.9 + pupilMoveX;
+            rightShine.position.y = -0.4 + pupilMoveY;
+
+            // Parpadeo
+            blinkTime += 16;
+            if (blinkTime > nextBlink && !isBlinking) {
+                isBlinking = true;
+                blinkEyes();
+                blinkTime = 0;
+                nextBlink = 2800 + Math.random() * 1200;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function blinkEyes() {
+            leftEye.scale.y = 0.1;
+            rightEye.scale.y = 0.1;
+            leftPupil.scale.y = 0.1;
+            rightPupil.scale.y = 0.1;
+            leftShine.scale.y = 0.1;
+            rightShine.scale.y = 0.1;
+
+            setTimeout(() => {
+                leftEye.scale.y = 1;
+                rightEye.scale.y = 1;
+                leftPupil.scale.y = 1;
+                rightPupil.scale.y = 1;
+                leftShine.scale.y = 1;
+                rightShine.scale.y = 1;
+                isBlinking = false;
+            }, 180);
+        }
+    </script>
+</body>
+</html>

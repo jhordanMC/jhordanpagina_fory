@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Molestando a Yaleska Llatas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ff99cc;
+            padding: 20px;
+        }
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 { color: #333; }
+        p { color: #666; }
+        img {
+            max-width: 100%;
+            height: auto;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .login-form input[type="text"],
+        .login-form input[type="password"] {
+            width: 80%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .button-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        #robot-container {
+            width: 280px;
+            height: 150px;
+            cursor: pointer;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Molestando a Yaleska Llatas</h1>
+        <p>Sistema Y 7.0</p>
+        <img src="imagen.png" alt="Imagen de Yaleska">
+        <div class="login-form">
+            <input type="text" id="username" placeholder="Usuario" required>
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <div class="button-container">
+                <div id="robot-container"></div>
+            </div>
+            <p id="error-message" class="error-message">Usuario o contraseña incorrectos</p>
+        </div>
+    </div>
+    
+    <!-- Elemento de audio oculto -->
+    <audio id="login-audio" src="yor.mp3"></audio>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Código del Robot 3D
+        let scene, camera, renderer, robot;
+        let leftPupil, rightPupil, leftShine, rightShine;
+        let leftEye, rightEye;
+        let mouth;
+        let mouseX = 0, mouseY = 0;
+        let targetRotationX = 0, targetRotationY = 0;
+        let isHovering = false;
+        let mouthOpenAmount = 0;
+
+        function initRobot() {
+            const container = document.getElementById('robot-container');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xffffff);
+
+            camera = new THREE.PerspectiveCamera(50, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            camera.position.set(0, 0, 6);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            container.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.4);
+            directionalLight.position.set(2, 4, 4);
+            scene.add(directionalLight);
+
+            createRobot();
+
+            container.addEventListener('mouseenter', onRobotHover);
+            container.addEventListener('mouseleave', onRobotLeave);
+            container.addEventListener('click', onRobotClick);
+            document.addEventListener('mousemove', onMouseMove);
+
+            animate();
+        }
+
+        function createRobot() {
+            robot = new THREE.Group();
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+            gradient.addColorStop(0, '#ff66b3');
+            gradient.addColorStop(1, '#ff3399');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 256, 256);
+            const gradientTexture = new THREE.CanvasTexture(canvas);
+
+            const headGeometry = new THREE.SphereGeometry(1.2, 32, 32);
+            const headMaterial = new THREE.MeshPhongMaterial({
+                map: gradientTexture,
+                shininess: 30
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.scale.set(1, 0.75, 0.6);
+            robot.add(head);
+
+            const goggleGeometry = new THREE.SphereGeometry(0.4, 32, 32);
+            const goggleMaterial = new THREE.MeshPhongMaterial({
+                color: 0xffb3d9,
+                shininess: 60,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            const leftGoggle = new THREE.Mesh(goggleGeometry, goggleMaterial);
+            leftGoggle.position.set(-0.52, 0.48, 0.6);
+            leftGoggle.scale.set(1.3, 0.9, 0.4);
+            robot.add(leftGoggle);
+
+            const rightGoggle = new THREE.Mesh(goggleGeometry, goggleMaterial);
+            rightGoggle.position.set(0.52, 0.48, 0.6);
+            rightGoggle.scale.set(1.3, 0.9, 0.4);
+            robot.add(rightGoggle);
+
+            const goggleRimGeometry = new THREE.TorusGeometry(0.46, 0.032, 16, 32);
+            const rimMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff66b3,
+                shininess: 80
+            });
+
+            const leftRim = new THREE.Mesh(goggleRimGeometry, rimMaterial);
+            leftRim.position.set(-0.52, 0.48, 0.68);
+            leftRim.scale.set(1.13, 0.78, 1);
+            robot.add(leftRim);
+
+            const rightRim = new THREE.Mesh(goggleRimGeometry, rimMaterial);
+            rightRim.position.set(0.52, 0.48, 0.68);
+            rightRim.scale.set(1.13, 0.78, 1);
+            robot.add(rightRim);
+
+            const faceGeometry = new THREE.SphereGeometry(1, 32, 32);
+            const faceMaterial = new THREE.MeshPhongMaterial({
+                color: 0xFFFFFF,
+                shininess: 40
+            });
+            const face = new THREE.Mesh(faceGeometry, faceMaterial);
+            face.position.set(0, -0.32, 0.48);
+            face.scale.set(0.95, 0.36, 0.45);
+            robot.add(face);
+
+            const eyeGeometry = new THREE.SphereGeometry(0.2, 32, 32);
+            const eyeMaterial = new THREE.MeshPhongMaterial({
+                color: 0x000000,
+                shininess: 100
+            });
+
+            leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.32, -0.2, 0.84);
+            robot.add(leftEye);
+
+            rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.32, -0.2, 0.84);
+            robot.add(rightEye);
+
+            const pupilGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+            const pupilMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff66b3,
+                emissive: 0xff66b3,
+                emissiveIntensity: 0.4,
+                shininess: 100
+            });
+
+            leftPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            leftPupil.position.set(-0.32, -0.2, 1);
+            robot.add(leftPupil);
+
+            rightPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            rightPupil.position.set(0.32, -0.2, 1);
+            robot.add(rightPupil);
+
+            const shineGeometry = new THREE.SphereGeometry(0.032, 8, 8);
+            const shineMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffccee
+            });
+
+            leftShine = new THREE.Mesh(shineGeometry, shineMaterial);
+            leftShine.position.set(-0.28, -0.16, 1.06);
+            robot.add(leftShine);
+
+            rightShine = new THREE.Mesh(shineGeometry, shineMaterial);
+            rightShine.position.set(0.36, -0.16, 1.06);
+            robot.add(rightShine);
+
+            // Boca
+            const mouthGeometry = new THREE.SphereGeometry(0.3, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+            const mouthMaterial = new THREE.MeshPhongMaterial({
+                color: 0x000000,
+                shininess: 20
+            });
+            mouth = new THREE.Mesh(mouthGeometry, mouthMaterial);
+            mouth.position.set(0, -0.65, 0.7);
+            mouth.rotation.x = Math.PI;
+            mouth.scale.set(0.6, 0.01, 0.4);
+            robot.add(mouth);
+
+            const shoulderGeometry = new THREE.SphereGeometry(0.2, 32, 32);
+            const shoulderMaterial = new THREE.MeshPhongMaterial({
+                map: gradientTexture,
+                shininess: 60
+            });
+
+            const leftShoulder = new THREE.Mesh(shoulderGeometry, shoulderMaterial);
+            leftShoulder.position.set(-1.28, 0.2, 0);
+            robot.add(leftShoulder);
+
+            const rightShoulder = new THREE.Mesh(shoulderGeometry, shoulderMaterial);
+            rightShoulder.position.set(1.28, 0.2, 0);
+            robot.add(rightShoulder);
+
+            const armGeometry = new THREE.BoxGeometry(0.32, 0.72, 0.32);
+            const armMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff99cc,
+                shininess: 50
+            });
+
+            const leftArm = new THREE.Mesh(armGeometry, armMaterial);
+            leftArm.position.set(-1.52, 0, 0);
+            robot.add(leftArm);
+
+            const rightArm = new THREE.Mesh(armGeometry, armMaterial);
+            rightArm.position.set(1.52, 0, 0);
+            robot.add(rightArm);
+
+            const antennaGeometry = new THREE.SphereGeometry(0.12, 16, 16);
+            const antennaMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff66b3,
+                emissive: 0xff66b3,
+                emissiveIntensity: 0.5
+            });
+
+            const leftAntenna = new THREE.Mesh(antennaGeometry, antennaMaterial);
+            leftAntenna.position.set(-1.52, 0.48, 0);
+            robot.add(leftAntenna);
+
+            const rightAntenna = new THREE.Mesh(antennaGeometry, antennaMaterial);
+            rightAntenna.position.set(1.52, 0.48, 0);
+            robot.add(rightAntenna);
+
+            scene.add(robot);
+        }
+
+        function onRobotHover() {
+            isHovering = true;
+        }
+
+        function onRobotLeave() {
+            isHovering = false;
+        }
+
+        function onRobotClick() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('error-message');
+            const audio = document.getElementById('login-audio');
+            
+            errorMessage.style.display = 'none';
+            
+            if (!username || !password) {
+                errorMessage.textContent = 'Por favor, completa todos los campos';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            if (username === 'yaleska' && password === 'sistemaY7') {
+                audio.play().then(() => {
+                    setTimeout(() => {
+                        window.location.href = 'part1.html';
+                    }, 1000);
+                }).catch(error => {
+                    console.log("Error al reproducir audio:", error);
+                    window.location.href = 'part1.html';
+                });
+            } else {
+                errorMessage.textContent = 'Usuario o contraseña incorrectos';
+                errorMessage.style.display = 'block';
+            }
+        }
+
+        function onMouseMove(event) {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = (event.clientY / window.innerHeight) * 2 - 1;
+
+            targetRotationY = mouseX * 0.3;
+            targetRotationX = mouseY * 0.3;
+        }
+
+        let blinkTime = 0;
+        let nextBlink = 3000;
+        let isBlinking = false;
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            robot.rotation.y += (targetRotationY - robot.rotation.y) * 0.05;
+            robot.rotation.x += (targetRotationX - robot.rotation.x) * 0.05;
+
+            const pupilMoveX = mouseX * 0.08;
+            const pupilMoveY = mouseY * 0.08;
+
+            leftPupil.position.x = -0.32 + pupilMoveX;
+            leftPupil.position.y = -0.2 + pupilMoveY;
+            rightPupil.position.x = 0.32 + pupilMoveX;
+            rightPupil.position.y = -0.2 + pupilMoveY;
+
+            leftShine.position.x = -0.28 + pupilMoveX;
+            leftShine.position.y = -0.16 + pupilMoveY;
+            rightShine.position.x = 0.36 + pupilMoveX;
+            rightShine.position.y = -0.16 + pupilMoveY;
+
+            // Animación de la boca al hacer hover
+            if (isHovering) {
+                mouthOpenAmount += (0.3 - mouthOpenAmount) * 0.1;
+            } else {
+                mouthOpenAmount += (0.01 - mouthOpenAmount) * 0.1;
+            }
+            mouth.scale.y = mouthOpenAmount;
+
+            blinkTime += 16;
+            if (blinkTime > nextBlink && !isBlinking) {
+                isBlinking = true;
+                blinkEyes();
+                blinkTime = 0;
+                nextBlink = 2800 + Math.random() * 1200;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function blinkEyes() {
+            leftEye.scale.y = 0.1;
+            rightEye.scale.y = 0.1;
+            leftPupil.scale.y = 0.1;
+            rightPupil.scale.y = 0.1;
+            leftShine.scale.y = 0.1;
+            rightShine.scale.y = 0.1;
+
+            setTimeout(() => {
+                leftEye.scale.y = 1;
+                rightEye.scale.y = 1;
+                leftPupil.scale.y = 1;
+                rightPupil.scale.y = 1;
+                leftShine.scale.y = 1;
+                rightShine.scale.y = 1;
+                isBlinking = false;
+            }, 180);
+        }
+
+        // Iniciar el robot cuando cargue la página
+        window.addEventListener('load', initRobot);
+    </script>
+</body>
+</html>
